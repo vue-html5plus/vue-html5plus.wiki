@@ -39,7 +39,7 @@ Welcome to the vue-html5plus wiki!
 	<script src="js/vue.js"></script>
 	<script src="js/vue-html5plus.js"></script>
 	<script type="text/javascript">
-		VuePlus({
+		App({
 			el: '#app',
 			data: {
 				title: 'hello vue-html5plus!',
@@ -85,11 +85,11 @@ Welcome to the vue-html5plus wiki!
 </html>
 ```
 
-### VuePlus(config)初始化
+### App(config)初始化
 
 config 可以是一个json对象，也可以是一个字符串。当config是对象时，是作为页面初始化时使用，当config是字符串时，用作选择器，用法同jQuery一致，可以链式调用进行必要的DOM操作，虽然这些方法完全可以实现原生实现，但是为了方便新手从jQuery向Vue过渡进行的封装，只封装了几个最常用的方法。
 
-由于本骨架是基于Vue.js,如果你是新手，对vue.js一脸懵逼，推荐先看看[Vue.js指南](http://cn.vuejs.org/v2/guide/index.html)。骨架未对vue.js进行任何改造，只是将vuejs封装进VuePlus骨架中，将Vue实例对象挂载在VuePlus对象上，可以通过VuePlus.vm获取Vue实例对象，从而和vue.js中进行一样的操作，如进行数据绑定，可使用VuePlus.vm.* 或 VuePlus.vm.$data.* 或更简单方便的this.* ，这里完全是为了绑定数据的时候更加方便，将this指向为Vue实例对象，所以我们可以在domReady和plusReady下使用this来调用data下的数据，详细可以参考：[Vue 实例](http://cn.vuejs.org/v2/guide/instance.html)。另外需要特别强调的是如果没有引用Vue.js或config中没有el属性，默认没有初始化Vue,此时domReady和plusReady下this指向VuePlus对象。
+由于本骨架是基于Vue.js,如果你是新手，对vue.js一脸懵逼，推荐先看看[Vue.js指南](http://cn.vuejs.org/v2/guide/index.html)。骨架未对vue.js进行任何改造，只是将vuejs封装进App骨架中，将Vue实例对象挂载在App对象上，可以通过App.vm获取Vue实例对象，从而和vue.js中进行一样的操作，如进行数据绑定，可使用App.vm.* 或 App.vm.$data.* 或更简单方便的this.* ，这里完全是为了绑定数据的时候更加方便，将this指向为Vue实例对象，所以我们可以在domReady和plusReady下使用this来调用data下的数据，详细可以参考：[Vue 实例](http://cn.vuejs.org/v2/guide/instance.html)。另外需要特别强调的是如果没有引用Vue.js或config中没有el属性，默认没有初始化Vue,此时domReady和plusReady下this指向App对象。
 
 ### 生命周期事件
 
@@ -121,68 +121,62 @@ Vue中不同的钩子在实例生命周期的不同阶段调用，如created、 
 			}
 		</style>
 	</head>
-
-	<body>
-		<div id="app">
-			<header class="mui-bar mui-bar-nav">
-				<button class="mui-btn mui-btn-link" v-if="activeIndex==0">
-					<span class="name">{{city}}</span>
-					<span class="mui-icon mui-icon-arrowdown"></span>
-				</button>
-				<h1 class="mui-title">{{title[activeIndex]}}</h1>
-			</header>
-
-			<nav class="mui-bar mui-bar-tab">
-				<a class="mui-tab-item" v-bind:class="{'mui-active': (index === 0)}" v-for='(item, index) in tabbar' v-on:tap='changeView(index)'>
-					<span class="mui-icon" v-bind:class="item.icon"></span>
-	        <span class="mui-tab-label">{{item.name}}</span>
-				</a>
-			</nav>
-			<div class="mui-content"></div>
-		</div>
-
-		<script src="html5plus://ready"></script>
-		<script src="js/vue.js"></script>
-		<script src="js/vue-html5plus.js"></script>
-		<script src="js/mui.min.js"></script>
-		<script src="js/tabbar.js"></script>
-		<script type="text/javascript">
-			tabbar.init({
+<body>
+	<div id="app">
+		<header class="mui-bar mui-bar-nav">
+			<button class="mui-btn mui-btn-link" v-if="activeIndex==0">
+				<span class="name">{{city}}</span>
+				<span class="mui-icon mui-icon-arrowdown"></span>
+			</button>
+			<h1 class="mui-title">{{title[activeIndex]}}</h1>
+		</header>
+		
+		<vhp-tabbar 
+			:Index="activeIndex"
+			:styles="{top: '44px',bottom: '51px'}"
+			:subpages="['example/main-home.html', 'example/main-parser.html', 'example/main-test.html']"
+			:config="[{name: '首页', icon: 'mui-icon-home'},{name: '爬虫', icon: 'mui-icon-navigate'},{name: '测试', icon: 'mui-icon-gear'}]">
+		</vhp-tabbar>
+	</div>
+	
+	<script src="html5plus://ready"></script>
+	<script src="js/vue.js"></script>
+	<script src="js/vue-tap.js"></script>
+	<script src="js/vue-html5plus.js"></script>
+	<script src="component/vhp-tabbar.js"></script>
+	<script type="text/javascript">	
+		var app = App({
+			el: '#app',
+			data: {
+				city: '',
 				activeIndex: 0,
-				style: {
-					top: '44px',
-					bottom: '51px'
+				title: ['hello Vue-html5plus!', '爬虫实例', '测试']
+			},
+			mounted: function () {
+				console.log('==========mounted:'+new Date().getMilliseconds()+'==========');
+				
+			},
+			domReady: function () {
+				console.log('==========domReady:'+new Date().getMilliseconds()+'==========');
+			},
+			plusReady: {
+				init: function () {
+					console.log('==========plusReady:'+new Date().getMilliseconds()+'==========');
 				},
-				subpages: ['example/main-home.html', 'example/main-parser.html', 'example/main-test.html']
-			})
-
-			VuePlus({
-				el: '#app',
-				data: {
-					city: '',
-					title: ['hello Vue-html5plus！', '爬虫实例', '测试'],
-					activeIndex: 0,
-					tabbar: [
-						{name: '首页', icon: 'mui-icon-home'},
-						{name: '爬虫', icon: 'mui-icon-navigate'},
-						{name: '测试', icon: 'mui-icon-gear'}
-					]
+				getLocation: function (response) {
+					this.city = response.message.address.city.replace('市','');
 				},
-				methods: {
-					changeView: function (index) {
-						tabbar.switchView(index, function(){
-							console.log(index);
-						});
-					}
-				},
-				plusReady: {
-					getLocation: function (response) {
-	            this.city = response.message.address.city.replace('市', '');
-	        }
+				getNetworkType: function (response) {
+					console.log(JSON.stringify(response));
 				}
-			});
-		</script>
-	</body>
+			},
+			back: function(){
+				console.log('exit');
+				return true; // 是否执行默认逻辑，为true时则执行，为false时只执行自定义逻辑
+			}
+		});
+	</script>
+</body>
 </html>
 ```
 
@@ -210,7 +204,7 @@ Vue中不同的钩子在实例生命周期的不同阶段调用，如created、 
 		<script src="../js/vue-html5plus.js"></script>
 		<script src="../js/progressbar.js"></script>
 		<script type="text/javascript">
-			VuePlus({
+			App({
 				browser: {
 					url: function() {
 						return 'https://www.baidu.com/';
@@ -218,7 +212,7 @@ Vue中不同的钩子在实例生命周期的不同阶段调用，如created、 
 					bounce: false,
 					style: {
 						top: '44px',
-		        bottom: '0px'
+						bottom: '0px'
 					},
 					title: function (title) {
 						var title = title.split(' - ')[0];
